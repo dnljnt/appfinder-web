@@ -1,0 +1,210 @@
+{
+    "status": "usulan, belum disetujui",
+    "catatan": "Kirim semua nilai di raw sebagai parameter kategori berulang. Nilai raw harus persis sama dengan /api/kategori (termasuk spasi).",
+    "kategori": [
+        {
+            "label": "Pendidikan",
+            "raw": [
+                "Education",
+                "Pendidikan",
+                "Edukasi"
+            ],
+            "jumlah": 613
+        },
+        {
+            "label": "Alat",
+            "raw": [
+                "Utilities",
+                "Alat "
+            ],
+            "jumlah": 478
+        },
+        {
+            "label": "Produktivitas",
+            "raw": [
+                "Productivity",
+                "Produktivitas"
+            ],
+            "jumlah": 463
+        },
+        {
+            "label": "Kesehatan & kebugaran",
+            "raw": [
+                "Health & Fitness",
+                "Kesehatan & Kebugaran"
+            ],
+            "jumlah": 426
+        },
+        {
+            "label": "Keuangan",
+            "raw": [
+                "Finance",
+                "Keuangan"
+            ],
+            "jumlah": 410
+        },
+        {
+            "label": "Foto & video",
+            "raw": [
+                "Photo & Video",
+                "Fotografi",
+                "Pemutar & Editor Video"
+            ],
+            "jumlah": 394
+        },
+        {
+            "label": "Game",
+            "raw": [
+                "Games",
+                "Arcade",
+                "Aksi",
+                "Simulasi",
+                "Teka-teki",
+                "Balapan",
+                "Kasual"
+            ],
+            "jumlah": 206
+        },
+        {
+            "label": "Hiburan",
+            "raw": [
+                "Entertainment",
+                "Hiburan"
+            ],
+            "jumlah": 200
+        },
+        {
+            "label": "Wisata",
+            "raw": [
+                "Travel",
+                "Wisata"
+            ],
+            "jumlah": 182
+        },
+        {
+            "label": "Belanja",
+            "raw": [
+                "Shopping",
+                "Belanja"
+            ],
+            "jumlah": 171
+        },
+        {
+            "label": "Bisnis",
+            "raw": [
+                "Business",
+                "Bisnis"
+            ],
+            "jumlah": 169
+        },
+        {
+            "label": "Musik",
+            "raw": [
+                "Music",
+                "Musik & Audio"
+            ],
+            "jumlah": 167
+        },
+        {
+            "label": "Buku & referensi",
+            "raw": [
+                "Reference",
+                "Book",
+                "Buku & Referensi"
+            ],
+            "jumlah": 151
+        },
+        {
+            "label": "Makanan & minuman",
+            "raw": [
+                "Food & Drink",
+                "Makanan & Minuman"
+            ],
+            "jumlah": 105
+        },
+        {
+            "label": "Seni & desain",
+            "raw": [
+                "Graphics & Design",
+                "Seni & Desain"
+            ],
+            "jumlah": 98
+        },
+        {
+            "label": "Cuaca",
+            "raw": [
+                "Weather",
+                "Cuaca"
+            ],
+            "jumlah": 94
+        },
+        {
+            "label": "Gaya hidup",
+            "raw": [
+                "Lifestyle",
+                "Gaya Hidup"
+            ],
+            "jumlah": 90
+        },
+        {
+            "label": "Navigasi & peta",
+            "raw": [
+                "Navigation",
+                "Peta & Navigasi"
+            ],
+            "jumlah": 72
+        },
+        {
+            "label": "Sosial & komunikasi",
+            "raw": [
+                "Social Networking",
+                "Komunikasi"
+            ],
+            "jumlah": 59
+        },
+        {
+            "label": "Olahraga",
+            "raw": [
+                "Sports"
+            ],
+            "jumlah": 56
+        },
+        {
+            "label": "Medis",
+            "raw": [
+                "Medical",
+                "Medis"
+            ],
+            "jumlah": 41
+        },
+        {
+            "label": "Berita",
+            "raw": [
+                "News",
+                "Berita & Majalah"
+            ],
+            "jumlah": 40
+        },
+        {
+            "label": "Alat pengembang",
+            "raw": [
+                "Developer Tools"
+            ],
+            "jumlah": 11
+        },
+        {
+            "label": "Rumah & griya",
+            "raw": [
+                "Rumah & Griya"
+            ],
+            "jumlah": 2
+        },
+        {
+            "label": "Otomotif",
+            "raw": [
+                "Otomotif"
+            ],
+            "jumlah": 1
+        }
+    ]
+}
