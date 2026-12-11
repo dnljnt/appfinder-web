@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, SlidersHorizontal, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import type {
   HargaFilter,
   KategoriItem,
@@ -15,6 +20,8 @@ type FiltersProps = {
   categories: KategoriItem[];
   currentParams: SearchParams;
 };
+
+type FilterSection = "all" | "harga" | "sumber" | "kategori";
 
 const HARGA_OPTIONS: { value: HargaFilter; label: string }[] = [
   { value: "semua", label: "Semua" },
@@ -34,12 +41,28 @@ function FilterGroups({
   categories,
   currentParams,
   onUpdate,
+  focusSection,
 }: {
   categories: KategoriItem[];
   currentParams: SearchParams;
   onUpdate: (next: SearchParams) => void;
+  focusSection?: FilterSection;
 }) {
   const [showAllCategories, setShowAllCategories] = useState(false);
+  const hargaRef = useRef<HTMLDivElement>(null);
+  const sumberRef = useRef<HTMLDivElement>(null);
+  const kategoriRef = useRef<HTMLFieldSetElement>(null);
+
+  useEffect(() => {
+    if (!focusSection || focusSection === "all") return;
+    const target =
+      focusSection === "harga"
+        ? hargaRef.current
+        : focusSection === "sumber"
+          ? sumberRef.current
+          : kategoriRef.current;
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [focusSection]);
 
   const visibleCategories = showAllCategories
     ? categories
@@ -60,8 +83,8 @@ function FilterGroups({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
+    <div className="flex flex-col gap-5">
+      <div ref={hargaRef}>
         <p
           id="filter-harga-label"
           className="text-[14px] leading-[20px] font-semibold text-foreground mb-2.5"
@@ -85,10 +108,10 @@ function FilterGroups({
                   onUpdate({ ...currentParams, harga: opt.value, hal: 1 })
                 }
                 className={[
-                  "px-3.5 py-1.5 rounded-full text-[13px] leading-[18px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
+                  "px-3.5 py-1.5 rounded-full text-[13px] leading-[18px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
                   checked
-                    ? "bg-foreground text-background"
-                    : "bg-transparent text-foreground hover:bg-accent",
+                    ? "blue-grad text-white"
+                    : "bg-secondary text-blue-deep hover:bg-blue-soft/60",
                 ].join(" ")}
               >
                 {opt.label}
@@ -98,7 +121,7 @@ function FilterGroups({
         </div>
       </div>
 
-      <div>
+      <div ref={sumberRef}>
         <p
           id="filter-sumber-label"
           className="text-[14px] leading-[20px] font-semibold text-foreground mb-2.5"
@@ -122,10 +145,10 @@ function FilterGroups({
                   onUpdate({ ...currentParams, sumber: opt.value, hal: 1 })
                 }
                 className={[
-                  "px-3.5 py-1.5 rounded-full text-[13px] leading-[18px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
+                  "px-3.5 py-1.5 rounded-full text-[13px] leading-[18px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
                   checked
-                    ? "bg-foreground text-background"
-                    : "bg-transparent text-foreground hover:bg-accent",
+                    ? "blue-grad text-white"
+                    : "bg-secondary text-blue-deep hover:bg-blue-soft/60",
                 ].join(" ")}
               >
                 {opt.label}
@@ -136,14 +159,14 @@ function FilterGroups({
       </div>
 
       {categories.length > 0 && (
-        <fieldset>
+        <fieldset ref={kategoriRef}>
           <legend className="text-[14px] leading-[20px] font-semibold text-foreground mb-2.5">
             Kategori
           </legend>
           <div
             className={[
-              "flex flex-col gap-2",
-              showAllCategories ? "max-h-[280px] overflow-y-auto pr-1" : "",
+              "flex flex-wrap gap-1.5",
+              showAllCategories ? "max-h-[240px] overflow-y-auto pr-1" : "",
             ].join(" ")}
           >
             {visibleCategories.map((cat) => {
@@ -151,28 +174,23 @@ function FilterGroups({
               return (
                 <label
                   key={cat.nama}
-                  className="flex items-center gap-2.5 text-[14px] leading-[20px] text-foreground cursor-pointer select-none py-0.5"
+                  className={[
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] leading-[18px] font-medium transition-colors duration-150 cursor-pointer select-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2",
+                    checked
+                      ? "blue-grad text-white"
+                      : "bg-secondary text-blue-deep hover:bg-blue-soft/60",
+                  ].join(" ")}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleCategory(cat.nama)}
-                    className="sr-only peer"
+                    className="sr-only"
                   />
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      "size-4 shrink-0 rounded-[4px] border flex items-center justify-center transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2",
-                      checked
-                        ? "bg-primary border-primary text-primary-foreground"
-                        : "bg-background border-input",
-                    ].join(" ")}
-                  >
-                    {checked && (
-                      <Check className="size-3" strokeWidth={2.5} />
-                    )}
-                  </span>
-                  <span className="truncate">{cat.nama.trim()}</span>
+                  {checked && (
+                    <Check className="size-3.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+                  )}
+                  <span>{cat.nama.trim()}</span>
                 </label>
               );
             })}
@@ -183,7 +201,7 @@ function FilterGroups({
               onClick={() => setShowAllCategories((prev) => !prev)}
               className="mt-2.5 text-[13px] leading-[18px] font-semibold text-primary hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[4px]"
             >
-              {showAllCategories ? "Tampilkan lebih sedikit" : "Tampilkan semua"}
+              {showAllCategories ? "Tampilkan lebih sedikit" : "Lihat semua"}
             </button>
           )}
         </fieldset>
@@ -195,6 +213,11 @@ function FilterGroups({
 export function DesktopFilters({ categories, currentParams }: FiltersProps) {
   const router = useRouter();
 
+  const hasFilters =
+    currentParams.kategori.length > 0 ||
+    currentParams.harga !== "semua" ||
+    currentParams.sumber !== "semua";
+
   function handleUpdate(next: SearchParams) {
     router.push(buildSearchUrl(next), { scroll: false });
   }
@@ -202,8 +225,31 @@ export function DesktopFilters({ categories, currentParams }: FiltersProps) {
   return (
     <aside
       aria-label="Filter pencarian"
-      className="hidden md:block w-[260px] shrink-0 sticky top-24 bg-secondary rounded-[20px] p-5"
+      className="hidden md:block w-[280px] shrink-0 sticky top-24 bg-card border border-border rounded-[24px] p-5"
     >
+      <div className="flex items-center justify-between gap-2 mb-5">
+        <h2 className="text-[16px] leading-[24px] font-semibold text-foreground">
+          Filter
+        </h2>
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={() =>
+              handleUpdate({
+                ...currentParams,
+                kategori: [],
+                harga: "semua",
+                sumber: "semua",
+                hal: 1,
+              })
+            }
+            className="text-[13px] leading-[18px] font-semibold text-primary hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[4px]"
+          >
+            Hapus filter
+          </button>
+        )}
+      </div>
+
       <FilterGroups
         categories={categories}
         currentParams={currentParams}
@@ -213,9 +259,10 @@ export function DesktopFilters({ categories, currentParams }: FiltersProps) {
   );
 }
 
-export function MobileFilterButton({ categories, currentParams }: FiltersProps) {
+export function MobileFilterPills({ categories, currentParams }: FiltersProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState<FilterSection>("all");
 
   useEffect(() => {
     if (!open) return;
@@ -233,25 +280,78 @@ export function MobileFilterButton({ categories, currentParams }: FiltersProps) 
     (currentParams.harga !== "semua" ? 1 : 0) +
     (currentParams.sumber !== "semua" ? 1 : 0);
 
+  function openAt(target: FilterSection) {
+    setSection(target);
+    setOpen(true);
+  }
+
   function handleUpdate(next: SearchParams) {
     router.push(buildSearchUrl(next), { scroll: false });
   }
 
+  const pillBase =
+    "inline-flex items-center justify-center gap-1.5 h-10 px-3.5 shrink-0 rounded-full text-[13px] leading-[18px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer";
+
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-expanded={open}
-        className="md:hidden inline-flex items-center justify-center gap-2 h-11 px-4 rounded-full bg-secondary text-primary text-[14px] leading-[20px] font-semibold transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
-      >
-        <SlidersHorizontal
-          className="size-4 shrink-0"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
-        <span>Filter{activeCount > 0 ? ` (${activeCount})` : ""}</span>
-      </button>
+      <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-0.5">
+        <button
+          type="button"
+          onClick={() => openAt("all")}
+          aria-expanded={open}
+          className={[
+            pillBase,
+            activeCount > 0
+              ? "blue-grad text-white"
+              : "bg-card border border-border text-foreground",
+          ].join(" ")}
+        >
+          <SlidersHorizontal className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>Filter{activeCount > 0 ? ` (${activeCount})` : ""}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openAt("harga")}
+          className={[
+            pillBase,
+            currentParams.harga !== "semua"
+              ? "blue-grad text-white"
+              : "bg-card border border-border text-foreground",
+          ].join(" ")}
+        >
+          <span>Harga</span>
+          <ChevronDown className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openAt("sumber")}
+          className={[
+            pillBase,
+            currentParams.sumber !== "semua"
+              ? "blue-grad text-white"
+              : "bg-card border border-border text-foreground",
+          ].join(" ")}
+        >
+          <span>Sumber</span>
+          <ChevronDown className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openAt("kategori")}
+          className={[
+            pillBase,
+            currentParams.kategori.length > 0
+              ? "blue-grad text-white"
+              : "bg-card border border-border text-foreground",
+          ].join(" ")}
+        >
+          <span>Kategori</span>
+          <ChevronDown className="size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
 
       {open && (
         <div
@@ -266,7 +366,7 @@ export function MobileFilterButton({ categories, currentParams }: FiltersProps) 
             aria-hidden="true"
           />
 
-          <div className="relative z-10 bg-background rounded-t-[24px] shadow-[0_8px_30px_rgba(0,0,0,0.12)] max-h-[85vh] flex flex-col">
+          <div className="relative z-10 bg-card rounded-t-[28px] shadow-[0_8px_30px_rgba(0,0,0,0.12)] max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-border">
               <h2 className="text-[16px] leading-[24px] font-semibold text-foreground">
                 Filter
@@ -286,14 +386,15 @@ export function MobileFilterButton({ categories, currentParams }: FiltersProps) 
                 categories={categories}
                 currentParams={currentParams}
                 onUpdate={handleUpdate}
+                focusSection={section}
               />
             </div>
 
-            <div className="px-5 py-4 border-t border-border bg-background">
+            <div className="px-5 py-4 border-t border-border bg-card">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="w-full h-11 rounded-full bg-primary text-primary-foreground text-[14px] leading-[20px] font-semibold hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+                className="w-full h-11 rounded-full blue-grad text-white text-[14px] leading-[20px] font-semibold hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
               >
                 Tampilkan hasil
               </button>

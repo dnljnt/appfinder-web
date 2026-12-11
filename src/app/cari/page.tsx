@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Search } from "lucide-react";
 import { getCategories, searchApps, SearchApiError } from "@/lib/api/search";
 import {
   searchParamsSchema,
@@ -12,7 +13,7 @@ import { buildSearchUrl } from "@/lib/search-url";
 import { SearchField } from "@/components/search/SearchField";
 import {
   DesktopFilters,
-  MobileFilterButton,
+  MobileFilterPills,
 } from "@/components/search/Filters";
 import { ActiveFilters } from "@/components/search/ActiveFilters";
 import { AppCard } from "@/components/search/AppCard";
@@ -76,88 +77,105 @@ async function CariContent({ searchParams }: CariPageProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center gap-3 md:gap-6">
-          <Link
-            href="/"
-            className="text-[18px] leading-[24px] font-semibold tracking-[-0.02em] text-foreground shrink-0 self-start md:self-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[4px]"
-          >
-            AppFinder
-          </Link>
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/80 backdrop-blur-md">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 shrink-0 self-start sm:self-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[10px]"
+            >
+              <span
+                aria-hidden="true"
+                className="size-9 rounded-[10px] blue-grad text-white flex items-center justify-center shrink-0"
+              >
+                <Search className="size-5" strokeWidth={1.75} />
+              </span>
+              <span className="text-[18px] leading-[24px] font-semibold tracking-[-0.02em] text-foreground">
+                AppFinder
+              </span>
+            </Link>
 
-          <div className="flex-1 w-full max-w-[640px]">
-            <SearchField
-              key={validatedParams.q}
-              variant="results"
-              defaultValue={validatedParams.q}
-            />
+            <div className="flex-1 w-full max-w-[640px]">
+              <SearchField
+                key={validatedParams.q}
+                variant="results"
+                defaultValue={validatedParams.q}
+              />
+            </div>
           </div>
 
           {validatedParams.q && (
-            <div className="md:hidden">
-              <MobileFilterButton
-                categories={categories}
-                currentParams={validatedParams}
-              />
-            </div>
+            <MobileFilterPills
+              categories={categories}
+              currentParams={validatedParams}
+            />
           )}
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1120px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {!validatedParams.q ? (
-          <div className="max-w-[760px] flex flex-col gap-6">
-            <p className="text-[15px] leading-[22px] text-muted-foreground">
-              Tulis kebutuhanmu di kolom pencarian di atas untuk mulai mencari
-              aplikasi.
-            </p>
-            <ExampleQueries />
+          <div className="flex flex-col gap-6">
+            <div className="p-6 rounded-[24px] bg-card border border-border">
+              <p className="text-[15px] leading-[22px] text-muted-foreground">
+                Tulis kebutuhanmu di kolom pencarian di atas untuk mulai mencari
+                aplikasi.
+              </p>
+            </div>
+            <ExampleQueries heading="Coba contoh kebutuhan" />
           </div>
         ) : (
-          <div className="flex flex-col md:flex-row items-start gap-8 md:gap-12">
-            <DesktopFilters
-              categories={categories}
-              currentParams={validatedParams}
-            />
+          <>
+            {!apiError && searchResult && searchResult.total > 0 && (
+              <section
+                aria-live="polite"
+                className="results-banner rounded-[28px] p-5 sm:p-6 text-white mb-6"
+              >
+                <h1 className="text-[26px] leading-[30px] sm:text-[36px] sm:leading-[40px] font-semibold tracking-[-0.02em] tabular-nums">
+                  {searchResult.total} aplikasi
+                </h1>
+                <p className="font-serif italic text-[20px] leading-[26px] sm:text-[28px] sm:leading-[34px] text-white/95 mt-0.5">
+                  untuk “{validatedParams.q}”
+                </p>
+              </section>
+            )}
 
-            <section className="flex-1 w-full max-w-[780px] min-w-0">
-              {apiError ? (
-                <ErrorResultState retryAfter={apiError.retryAfter} />
-              ) : searchResult ? (
-                <>
-                  {searchResult.total > 0 && (
-                    <h1
-                      aria-live="polite"
-                      className="text-[28px] leading-[34px] font-semibold tracking-[-0.02em] text-foreground mb-4 tabular-nums"
-                    >
-                      {searchResult.total} aplikasi untuk “{validatedParams.q}”
-                    </h1>
-                  )}
+            <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
+              <DesktopFilters
+                categories={categories}
+                currentParams={validatedParams}
+              />
 
-                  <ActiveFilters currentParams={validatedParams} />
+              <section className="flex-1 w-full min-w-0">
+                {apiError ? (
+                  <ErrorResultState retryAfter={apiError.retryAfter} />
+                ) : searchResult ? (
+                  <>
+                    <ActiveFilters currentParams={validatedParams} />
 
-                  {searchResult.hasil.length === 0 ? (
-                    <EmptyResultState currentParams={validatedParams} />
-                  ) : (
-                    <>
-                      <div className="border-t border-border">
-                        {searchResult.hasil.map((app) => (
-                          <AppCard key={app.doc_id} app={app} />
-                        ))}
-                      </div>
+                    {searchResult.hasil.length === 0 ? (
+                      <EmptyResultState currentParams={validatedParams} />
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {searchResult.hasil.map((app) => (
+                            <AppCard key={app.doc_id} app={app} />
+                          ))}
+                        </div>
 
-                      <Pagination
-                        total={searchResult.total}
-                        pageSize={searchResult.ukuran}
-                        currentPage={validatedParams.hal}
-                        currentParams={validatedParams}
-                      />
-                    </>
-                  )}
-                </>
-              ) : null}
-            </section>
-          </div>
+                        <Pagination
+                          total={searchResult.total}
+                          pageSize={searchResult.ukuran}
+                          currentPage={validatedParams.hal}
+                          currentParams={validatedParams}
+                        />
+                      </>
+                    )}
+                  </>
+                ) : null}
+              </section>
+            </div>
+          </>
         )}
       </main>
     </>

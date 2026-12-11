@@ -43,12 +43,12 @@ export function Snippet({ text }: SnippetProps) {
   const segments = parseSnippet(text);
 
   return (
-    <p className="text-[15px] leading-[22px] text-foreground line-clamp-2 break-words">
+    <p className="text-[14px] leading-[20px] text-muted-foreground line-clamp-2 break-words">
       {segments.map((seg, idx) =>
         seg.highlighted ? (
           <strong
             key={idx}
-            className="font-semibold bg-blue-tint px-[2px] rounded-[4px]"
+            className="font-semibold text-foreground bg-secondary px-[2px] rounded-[4px]"
           >
             {seg.text}
           </strong>

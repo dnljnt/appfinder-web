@@ -62,11 +62,15 @@ export function SearchField({
 
       <div
         className={[
-          "flex items-center w-full rounded-full border transition-colors duration-150",
-          isHome ? "h-[60px] pl-5 pr-2.5 gap-3" : "h-12 pl-4 pr-1 gap-2.5",
-          error
-            ? "bg-background border-destructive ring-4 ring-destructive/15"
-            : "bg-secondary border-transparent focus-within:bg-background focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15",
+          "flex items-center w-full rounded-full transition-colors duration-150",
+          isHome ? "h-16 pl-5 pr-2.5 gap-3 bg-card" : "h-12 pl-4 pr-1.5 gap-2.5 border",
+          isHome
+            ? error
+              ? "ring-4 ring-[#FFD1D6]/70"
+              : "focus-within:ring-4 focus-within:ring-white/35"
+            : error
+              ? "bg-card border-destructive ring-4 ring-destructive/15"
+              : "bg-secondary border-transparent focus-within:bg-card focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15",
         ].join(" ")}
       >
         <Search
@@ -97,7 +101,10 @@ export function SearchField({
 
         <button
           type="submit"
-          className="inline-flex items-center justify-center shrink-0 h-10 px-5 rounded-full bg-primary text-primary-foreground font-semibold text-[14px] leading-[20px] transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className={[
+            "inline-flex items-center justify-center shrink-0 rounded-full blue-grad text-primary-foreground font-semibold text-[14px] leading-[20px] transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
+            isHome ? "h-11 px-6" : "h-9 px-5",
+          ].join(" ")}
         >
           Cari
         </button>
@@ -107,7 +114,10 @@ export function SearchField({
         <p
           id={errorId}
           role="alert"
-          className="mt-2 px-4 text-[14px] leading-[20px] text-destructive"
+          className={[
+            "mt-2 px-4 text-[14px] leading-[20px]",
+            isHome ? "text-[#FFD1D6]" : "text-destructive",
+          ].join(" ")}
         >
           {error}
         </p>
