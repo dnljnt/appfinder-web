@@ -42,32 +42,53 @@ function stripHighlightTags(text: string): string {
 function searchMockApps(params: SearchParams): SearchResponse {
   const apps = getMockApps();
   const queryLower = params.q.trim().toLowerCase();
+  const words = queryLower
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
 
-  const filtered = apps.filter((app) => {
-    if (queryLower) {
-      const nameMatch = app.nama.toLowerCase().includes(queryLower);
-      const snippetMatch = stripHighlightTags(app.cuplikan)
-        .toLowerCase()
-        .includes(queryLower);
-      if (!nameMatch && !snippetMatch) return false;
-    }
+  const scored: { app: AppResult; matchCount: number }[] = [];
 
-    if (params.harga === "gratis" && !app.gratis) return false;
-    if (params.harga === "berbayar" && app.gratis) return false;
+  for (const app of apps) {
+    if (params.harga === "gratis" && !app.gratis) continue;
+    if (params.harga === "berbayar" && app.gratis) continue;
 
-    if (params.sumber === "play" && app.sumber !== "Play Store") return false;
-    if (params.sumber === "appstore" && app.sumber !== "App Store") return false;
+    if (params.sumber === "play" && app.sumber !== "Play Store") continue;
+    if (params.sumber === "appstore" && app.sumber !== "App Store") continue;
 
     if (
       params.kategori.length > 0 &&
       !params.kategori.includes(app.kategori)
     ) {
-      return false;
+      continue;
     }
 
-    return true;
-  });
+    if (!queryLower) {
+      scored.push({ app, matchCount: 0 });
+      continue;
+    }
 
+    const haystack = `${app.nama} ${stripHighlightTags(app.cuplikan)}`.toLowerCase();
+
+    if (words.length > 0) {
+      let matchCount = 0;
+      for (const word of words) {
+        if (haystack.includes(word)) {
+          matchCount += 1;
+        }
+      }
+      if (matchCount > 0) {
+        scored.push({ app, matchCount });
+      }
+    } else if (haystack.includes(queryLower)) {
+      scored.push({ app, matchCount: 1 });
+    }
+  }
+
+  if (words.length > 0) {
+    scored.sort((a, b) => b.matchCount - a.matchCount);
+  }
+
+  const filtered = scored.map((item) => item.app);
   const total = filtered.length;
   const start = (params.hal - 1) * PAGE_SIZE;
   const hasil = filtered.slice(start, start + PAGE_SIZE);

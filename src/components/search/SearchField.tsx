@@ -62,13 +62,19 @@ export function SearchField({
 
       <div
         className={[
-          "flex items-center w-full bg-card rounded-[14px] border-2 transition-colors duration-150",
-          isHome ? "h-16 pl-5 pr-2" : "h-12 pl-4 pr-1.5",
+          "flex items-center w-full rounded-full border transition-colors duration-150",
+          isHome ? "h-[60px] pl-5 pr-2.5 gap-3" : "h-12 pl-4 pr-1 gap-2.5",
           error
-            ? "border-destructive focus-within:border-destructive focus-within:ring-2 focus-within:ring-destructive focus-within:ring-offset-2 focus-within:ring-offset-background"
-            : "border-input focus-within:border-ring focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background",
+            ? "bg-background border-destructive ring-4 ring-destructive/15"
+            : "bg-secondary border-transparent focus-within:bg-background focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15",
         ].join(" ")}
       >
+        <Search
+          className="size-5 shrink-0 text-muted-foreground"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+
         <input
           id={inputId}
           type="search"
@@ -84,20 +90,16 @@ export function SearchField({
           className={[
             "flex-1 min-w-0 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none",
             isHome
-              ? "text-[20px] leading-[28px]"
+              ? "text-[18px] leading-[24px]"
               : "text-[16px] leading-[24px]",
           ].join(" ")}
         />
 
         <button
           type="submit"
-          className={[
-            "inline-flex items-center justify-center gap-2 shrink-0 rounded-[8px] bg-primary text-primary-foreground font-medium text-[14px] leading-[20px] transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
-            isHome ? "h-12 px-5" : "h-9 px-4",
-          ].join(" ")}
+          className="inline-flex items-center justify-center shrink-0 h-10 px-5 rounded-full bg-primary text-primary-foreground font-semibold text-[14px] leading-[20px] transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
         >
-          <Search className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span>Cari</span>
+          Cari
         </button>
       </div>
 
@@ -105,7 +107,7 @@ export function SearchField({
         <p
           id={errorId}
           role="alert"
-          className="mt-2 text-[14px] leading-[20px] text-destructive"
+          className="mt-2 px-4 text-[14px] leading-[20px] text-destructive"
         >
           {error}
         </p>

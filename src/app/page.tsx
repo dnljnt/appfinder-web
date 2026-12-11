@@ -5,29 +5,34 @@ import { Footer } from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <div className="min-h-full flex flex-col">
-      <header className="w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-8 pb-4">
+    <div className="min-h-dvh flex flex-col">
+      <main className="flex-1 flex flex-col items-center justify-center w-full max-w-[760px] mx-auto px-4 sm:px-6 pt-12 pb-16">
         <Link
           href="/"
-          className="inline-block text-[16px] leading-[24px] font-semibold tracking-[-0.02em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[3px]"
+          className="text-[18px] leading-[24px] font-semibold tracking-[-0.02em] text-foreground mb-8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[4px]"
         >
           AppFinder
         </Link>
-      </header>
 
-      <main className="flex-1 w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 flex flex-col gap-8">
-        <h1 className="text-[34px] leading-[38px] sm:text-[48px] sm:leading-[52px] font-semibold tracking-[-0.035em] text-foreground max-w-[18ch]">
-          Tidak tahu nama aplikasinya? Ceritakan saja kebutuhanmu.
+        <h1 className="text-center text-balance text-[36px] leading-[40px] sm:text-[56px] sm:leading-[60px] font-semibold tracking-[-0.04em] mb-8">
+          <span className="block text-foreground">
+            Tidak tahu nama aplikasinya?
+          </span>
+          <span className="block text-ink-soft">
+            Ceritakan saja kebutuhanmu.
+          </span>
         </h1>
 
-        <SearchField variant="home" />
+        <div className="w-full max-w-[640px]">
+          <SearchField variant="home" />
+        </div>
 
-        <div className="pt-2">
+        <div className="w-full mt-8">
           <ExampleQueries />
         </div>
       </main>
 
-      <Footer />
+      <Footer withBorder={false} />
     </div>
   );
 }

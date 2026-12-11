@@ -47,7 +47,7 @@ export function ActiveFilters({ currentParams }: ActiveFiltersProps) {
             })
           }
           aria-label={`Hapus filter kategori ${kat.trim()}`}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-border bg-card text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
         >
           <span>{kat.trim()}</span>
           <X className="size-3.5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
@@ -61,7 +61,7 @@ export function ActiveFilters({ currentParams }: ActiveFiltersProps) {
             navigate({ ...currentParams, harga: "semua", hal: 1 })
           }
           aria-label={`Hapus filter harga ${HARGA_LABEL[currentParams.harga]}`}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-border bg-card text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
         >
           <span>{HARGA_LABEL[currentParams.harga]}</span>
           <X className="size-3.5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
@@ -75,7 +75,7 @@ export function ActiveFilters({ currentParams }: ActiveFiltersProps) {
             navigate({ ...currentParams, sumber: "semua", hal: 1 })
           }
           aria-label={`Hapus filter sumber ${SUMBER_LABEL[currentParams.sumber]}`}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] border border-border bg-card text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-[13px] leading-[18px] text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
         >
           <span>{SUMBER_LABEL[currentParams.sumber]}</span>
           <X className="size-3.5 text-muted-foreground" strokeWidth={1.75} aria-hidden="true" />
@@ -93,7 +93,7 @@ export function ActiveFilters({ currentParams }: ActiveFiltersProps) {
             hal: 1,
           })
         }
-        className="text-[13px] leading-[18px] font-medium text-primary hover:underline underline-offset-4 px-1.5 py-1 rounded-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+        className="text-[13px] leading-[18px] font-semibold text-primary hover:underline underline-offset-4 px-2 py-1 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
       >
         Hapus semua
       </button>

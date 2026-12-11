@@ -15,7 +15,7 @@ export function AppIcon({ src, name }: AppIconProps) {
     return (
       <div
         aria-hidden="true"
-        className="size-14 shrink-0 rounded-[22%] bg-accent text-foreground flex items-center justify-center text-[22px] font-semibold select-none"
+        className="size-[72px] shrink-0 rounded-[22%] bg-blue-tint text-foreground flex items-center justify-center text-[28px] font-semibold select-none"
       >
         {initial}
       </div>
@@ -27,12 +27,12 @@ export function AppIcon({ src, name }: AppIconProps) {
     <img
       src={src}
       alt={name}
-      width={56}
-      height={56}
+      width={72}
+      height={72}
       loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}
-      className="size-14 shrink-0 rounded-[22%] object-cover bg-muted"
+      className="size-[72px] shrink-0 rounded-[22%] object-cover bg-muted"
     />
   );
 }

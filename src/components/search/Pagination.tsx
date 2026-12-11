@@ -56,7 +56,7 @@ export function Pagination({
           {currentPage > 1 ? (
             <Link
               href={buildSearchUrl({ ...currentParams, hal: currentPage - 1 })}
-              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3 rounded-[8px] border border-input bg-secondary text-[14px] leading-[20px] font-medium text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3.5 rounded-full bg-secondary text-[14px] leading-[20px] font-semibold text-primary hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Sebelumnya</span>
@@ -64,7 +64,7 @@ export function Pagination({
           ) : (
             <span
               aria-disabled="true"
-              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3 rounded-[8px] border border-border bg-background text-[14px] leading-[20px] font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3.5 rounded-full bg-secondary text-[14px] leading-[20px] font-medium text-muted-foreground opacity-60 cursor-not-allowed"
             >
               <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Sebelumnya</span>
@@ -83,7 +83,7 @@ export function Pagination({
               <span
                 key={p}
                 aria-current="page"
-                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-[8px] border-2 border-primary bg-accent text-[14px] leading-[20px] font-semibold text-primary tabular-nums"
+                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-full bg-foreground text-background text-[14px] leading-[20px] font-semibold tabular-nums"
               >
                 {p}
               </span>
@@ -91,7 +91,7 @@ export function Pagination({
               <Link
                 key={p}
                 href={buildSearchUrl({ ...currentParams, hal: p })}
-                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-[8px] border border-border bg-card text-[14px] leading-[20px] font-medium text-foreground hover:bg-accent transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-full bg-secondary text-[14px] leading-[20px] font-medium text-foreground hover:bg-accent transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 {p}
               </Link>
@@ -101,7 +101,7 @@ export function Pagination({
           {currentPage < totalPages ? (
             <Link
               href={buildSearchUrl({ ...currentParams, hal: currentPage + 1 })}
-              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3 rounded-[8px] border border-input bg-secondary text-[14px] leading-[20px] font-medium text-foreground hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3.5 rounded-full bg-secondary text-[14px] leading-[20px] font-semibold text-primary hover:bg-accent transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>Berikutnya</span>
               <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -109,7 +109,7 @@ export function Pagination({
           ) : (
             <span
               aria-disabled="true"
-              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3 rounded-[8px] border border-border bg-background text-[14px] leading-[20px] font-medium text-muted-foreground opacity-60 cursor-not-allowed"
+              className="inline-flex items-center gap-1 min-h-11 sm:min-h-9 px-3.5 rounded-full bg-secondary text-[14px] leading-[20px] font-medium text-muted-foreground opacity-60 cursor-not-allowed"
             >
               <span>Berikutnya</span>
               <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
