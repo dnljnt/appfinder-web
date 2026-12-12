@@ -157,8 +157,8 @@ Rules:
 | Bottom drawer (top corners) | 28px |
 
 - Cards: `surface` fill, 1px `line` border, no shadow at rest.
-- Card hover: border becomes `blue-soft` and shadow `0 8px 24px rgba(43, 99, 240, 0.12)`.
-  No lift, no scale.
+- Card hover: border becomes `blue-soft`, shadow `0 8px 24px rgba(43, 99, 240, 0.12)`,
+  and the card rises 2px with a spring (see Motion). Nothing larger.
 - Floating glass pills in the hero: fill `rgba(255,255,255,0.12)`, 1px border
   `rgba(255,255,255,0.28)`, `backdrop-filter: blur(8px)`.
 - The sticky Results header is `surface` at 80% with a backdrop blur and a 1px
@@ -231,9 +231,15 @@ one column. The banner shrinks to a compact version.
 
 ### Header
 
-Home: logo only, transparent, 72px. Results: sticky, logo on the left and the
-search field (max 640px). The logo is a 36px blue-grad rounded square with a
-white Lucide `Search` icon, followed by the word AppFinder (Geist 600, 18px).
+Home: logo only, transparent, 72px. Results: sticky, a three-column grid
+`grid-template-columns: 1fr minmax(0, 640px) 1fr`. The logo sits in the left
+column, the search field sits alone in the middle column so it is centered on the
+page and on the container, and the right column stays empty (reserved). Do not
+place the search next to the logo. Below 768px the header has two rows: the logo
+row, then the search field at full width.
+
+The logo is a 36px blue-grad rounded square with a white Lucide `Search` icon,
+followed by the word AppFinder (Geist 600, 18px).
 
 ### Hero (Home)
 
@@ -244,7 +250,7 @@ white Lucide `Search` icon, followed by the word AppFinder (Geist 600, 18px).
   kebutuhanmu.` in the serif italic.
 - The search field sits below, 64px tall.
 - The floating pills area is decorative: `aria-hidden="true"`, not clickable, hidden
-  below 768px.
+  below 1024px.
 
 ### Floating glass pills
 
@@ -270,10 +276,15 @@ names or logos.
 
 - Six cards in a 3 by 2 grid (2 by 3 on tablets, one column on 360px). Gap 16px.
 - Each card: `surface`, 1px `line` border, 24px radius, 20px padding, minimum
-  height 104px. A 44px rounded tile (14px radius) in blue-grad holds a 20px white
-  Lucide icon. The sentence sits to the right of the icon in 17 / 24 semibold
-  `ink`. An `ArrowUpRight` icon (18px, `ink-muted`) sits at the top right.
-- Hover: the card hover style, and the arrow turns `blue`.
+  height 148px. Top row: a 44px rounded tile (14px radius) in blue-grad with a
+  20px white Lucide icon on the left, and an `ArrowUpRight` icon (18px,
+  `ink-muted`) on the right. Below: the example sentence in 17 / 24 semibold
+  `ink`, then a short description in 14 / 20 `ink-muted`, two lines at most.
+  Descriptions are listed in the Copy section.
+- Hover: the card hover style, and the arrow turns `blue` and moves 2px up and
+  right.
+- The empty-state suggestions use a compact variant: icon, sentence and arrow,
+  with no description.
 - Icons: catat pengeluaran harian `Wallet`, scan dokumen jadi pdf `ScanLine`,
   bagi tagihan makan bareng `Users`, budget tracker `ChartNoAxes`, offline map
   for hiking `Map`, belajar bahasa inggris `Languages`.
@@ -360,15 +371,115 @@ say what to do next.
 
 ## Motion
 
-- Allowed to run by itself: the Home placeholder cycling through the examples
-  (starting with an Indonesian one), and a slow float on the hero glass pills
-  (translate Y by up to 6px, 6 to 8 seconds, each pill offset). With
-  `prefers-reduced-motion`, show the first placeholder and keep the pills still.
-- Motion that answers an action is fine: 150ms color, border and shadow
-  transitions, and the drawer sliding in.
-- Results and cards never animate on their own. Skeletons use a slow opacity
-  pulse, and nothing when reduced motion is on.
-- No entrance animations, no scroll reveals, no hover lift.
+Motion makes the app feel alive and explains what changed. It never makes the
+user wait.
+
+**Tools.**
+
+- Route changes (Home to Results and back): React `<ViewTransition>`.
+- Everything inside a page: the `motion` library (`motion/react`).
+- Keep the spring presets in `src/lib/motion.ts` so everything feels the same.
+
+**Spring presets.**
+
+| Name | Spring | Use |
+|---|---|---|
+| snappy | stiffness 420, damping 32 | Press, toggle, chip, shared indicator |
+| soft | stiffness 260, damping 26 | Entrances, hover rise, drawer |
+| layout | stiffness 350, damping 35 | Layout reflow of cards and chips |
+
+**Rules.**
+
+- Animate only `transform` and `opacity`. The `layout` prop is fine because it
+  moves elements with transforms. Never animate width, height, top or left.
+- No overshoot beyond the presets. No animation longer than 600ms in total.
+- Stagger at most 12 items, 40ms apart.
+- A view transition `name` must be unique on a page. Give the other
+  `<ViewTransition>` wrappers `default="none"` so they do not animate during
+  unrelated transitions.
+
+**Catalog.**
+
+| Where | Effect |
+|---|---|
+| Home to Results | The search field morphs from the hero pill into the header pill (shared element, name `search-field`). The logo keeps its place (name `logo`). The page body cross-fades and the results rise in. The Back button plays it in reverse |
+| Home on load | Hero lines fade up in sequence, 60ms apart. Example cards rise 12px and fade in with a stagger. The glass pills keep floating |
+| Home placeholder | Changes with a cross-fade and a 6px vertical slide instead of switching abruptly |
+| Cards (example and app) | Hover: rise 2px (soft). Press: scale 0.98 (snappy). In example cards the arrow moves 2px up and right |
+| Buttons and pills | Press: scale 0.96 (snappy). While a search is loading, `Cari` shows a small spinner |
+| Search submit | While new results load, the list dims to 60% opacity using the pending state. Never blank the page |
+| Banner | The count animates from the old number to the new one with a spring. The query text cross-fades |
+| Result grid, first load | Cards rise 12px and fade in with a stagger |
+| Result grid, filter or page change | Cards that stay move to their new place (layout animation). Removed cards exit (fade and scale to 0.96, 150ms). New cards enter. Use `AnimatePresence` with `popLayout` |
+| Segmented controls (Harga, Sumber) | The active pill is one shared element (`layoutId`) that slides between options |
+| Category pills | Selecting scales the pill (snappy) and the check icon pops in |
+| Active filter chips | Enter with a layout animation and fade, exit with fade and scale. Neighbor chips slide to fill the gap |
+| Mobile drawer | Slides up with the soft spring and the backdrop fades. Drag down to close is optional |
+| Mobile header | Hides when scrolling down and returns when scrolling up (soft spring) |
+| Skeleton to content | Cross-fade, 150ms. The skeleton pulses slowly while waiting |
+| Empty and error states | Fade and rise 8px on enter |
+| App icon | Fades in once loaded |
+
+**Reduced motion.** Wrap the app in `MotionConfig` with `reducedMotion="user"`.
+Disable view transition animations with CSS:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+```
+
+With reduced motion, keep fades only. The glass pills stop floating and the
+placeholder switches without animation.
+
+**Performance.**
+
+- Keep motion code in small client components. Never wrap a whole page in
+  `AnimatePresence`.
+- Use `LazyMotion` to keep the bundle small, as long as layout animations still
+  work with the chosen feature set.
+- Test with 4x CPU throttling in Chrome DevTools. Remove the glass pill float
+  first if it drops frames.
+- Browsers without View Transitions support just show the page change without
+  animation. That is acceptable.
+
+## Responsive
+
+Design for 360px first, then add space. Test at 360, 390, 768, 1024, 1280 and
+1536 pixels wide.
+
+| Area | 360 to 639 | 640 to 1023 | 1024 and up |
+|---|---|---|---|
+| Page padding | 16px | 24px | 24px, container 1200px max |
+| Header (Results) | Two rows: logo, then full-width search (48px) | One row, search centered | One row, search centered |
+| Hero | One column, line 1 at 34/38, line 2 at 36/38, search 56px, padding 24px, no glass pills | One column, headline at 44/48, search 60px, no glass pills | Two columns with glass pills |
+| Example cards | 1 column | 2 columns | 3 columns |
+| Filters | Row of pills and a bottom drawer | Row of pills and a bottom drawer | Sticky filter card (280px) |
+| Result grid | 1 column | 2 columns (full width) | 2 columns beside the filter card |
+| Banner | Compact: count 26/30, query 20/26 | Full | Full |
+| Pagination | `Sebelumnya`, `Halaman 2 dari 9`, `Berikutnya` | Page numbers | Page numbers |
+
+Rules:
+
+- Touch targets are at least 44px. Inputs use at least 16px text.
+- Use `min-h-dvh` for the page height, not `100vh`. Add safe-area padding
+  (`env(safe-area-inset-*)`) to the sticky header and the bottom drawer.
+- Grid children use `min-w-0`. Long app names truncate to one line.
+- The pill row scrolls sideways with snap and a faded edge. The page itself never
+  scrolls sideways.
+- The layout must survive 200% text zoom without overlap.
+- Overlays (drawer, sheet, popover) render through a portal into `document.body`.
+  Never place them inside the sticky header or any element with `backdrop-filter`,
+  `transform` or `filter`. Those properties make `position: fixed` relative to
+  that element instead of the screen, and the overlay lands on top of the header.
+- A closed drawer must not be visible or focusable. It starts closed on load.
+- The page background gradient sits on `body` with `background-repeat: no-repeat`
+  and a solid `background-color` fallback. Do not set `h-full` on `html`, or the
+  gradient repeats as a band on pages taller than the screen.
 
 ## Icons
 
@@ -399,9 +510,17 @@ Plain Indonesian, sentence case, active voice. One name per action everywhere.
 | Retry | Coba lagi |
 | Footer | Kebijakan privasi |
 
-Home example queries (starting set): catat pengeluaran harian, scan dokumen jadi
-pdf, bagi tagihan makan bareng, budget tracker, offline map for hiking, belajar
-bahasa inggris. Change them only with the product owner.
+Home example queries and their card descriptions (starting set, Indonesian even
+when the query is English). Change them only with the product owner.
+
+| Query | Description |
+|---|---|
+| catat pengeluaran harian | Catat belanja dan pemasukan, lihat ke mana uangmu pergi. |
+| scan dokumen jadi pdf | Foto kertas atau berkas, ubah jadi PDF yang rapi. |
+| bagi tagihan makan bareng | Hitung patungan dan bagi struk tanpa kalkulator. |
+| budget tracker | Atur anggaran bulanan dan pantau sisa uangmu. |
+| offline map for hiking | Peta dan jalur pendakian yang tetap jalan tanpa sinyal. |
+| belajar bahasa inggris | Latihan kosakata dan percakapan, mulai dari dasar. |
 
 ## Optional, needs product owner approval
 
@@ -425,7 +544,9 @@ only when asked.
   sticky header.
 - Empty bands of space. If a section looks empty, make it denser or remove it.
 - Marketing sections, testimonials, stock illustrations.
-- Fade-and-slide entrances on sections, hover lift on cards.
+- Scroll-triggered reveals, parallax, bounce beyond the spring presets, or any
+  animation longer than 600ms.
+- Animating width, height, top or left. Use transforms and `layout` instead.
 
 ## Quality floor
 
@@ -439,4 +560,8 @@ Before calling a screen done, check:
 - Result updates are announced (`aria-live="polite"`).
 - The footer sits at the bottom on short pages.
 - Home fits a 1080px-tall desktop screen with no large empty area.
+- Checked at 360, 390, 768, 1024, 1280 and 1536 pixels, with no sideways scroll.
+- Animations and the view transition are off or reduced to fades when
+  `prefers-reduced-motion` is on.
+- The Results search field is centered on the page, not pushed against the logo.
 - Compare the screen against this file. Remove one decorative thing you added.

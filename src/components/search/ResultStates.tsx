@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import { m } from "motion/react";
+import { softSpring } from "@/lib/motion";
 import type { SearchParams } from "@/lib/schemas";
 import { buildSearchUrl } from "@/lib/search-url";
 import { ExampleQueries } from "./ExampleQueries";
@@ -9,8 +13,8 @@ export function CariLoadingSkeleton() {
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
       <div className="h-28 rounded-[28px] bg-secondary mb-6 motion-safe:animate-pulse" />
 
-      <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
-        <div className="hidden md:block w-[280px] shrink-0 rounded-[24px] bg-card border border-border p-5 space-y-5">
+      <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8">
+        <div className="hidden lg:block w-[280px] shrink-0 rounded-[24px] bg-card border border-border p-5 space-y-5">
           <div className="h-5 w-16 rounded-full bg-secondary motion-safe:animate-pulse" />
           <div className="flex gap-2">
             <div className="h-8 w-16 rounded-full bg-secondary motion-safe:animate-pulse" />
@@ -29,7 +33,7 @@ export function CariLoadingSkeleton() {
         <div
           aria-busy="true"
           aria-label="Memuat hasil pencarian"
-          className="flex-1 w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4"
+          className="flex-1 w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
           {Array.from({ length: 6 }).map((_, i) => (
             <div
@@ -79,7 +83,12 @@ export function EmptyResultState({ currentParams }: EmptyStateProps) {
   });
 
   return (
-    <div className="flex flex-col gap-6">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={softSpring}
+      className="flex flex-col gap-6"
+    >
       <div className="p-6 sm:p-8 rounded-[24px] bg-card border border-border flex flex-col gap-2">
         <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-foreground">
           Belum ada aplikasi yang cocok
@@ -91,7 +100,7 @@ export function EmptyResultState({ currentParams }: EmptyStateProps) {
           <div className="pt-2">
             <Link
               href={clearFiltersUrl}
-              className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-secondary text-blue-deep text-[14px] leading-[20px] font-semibold hover:bg-blue-soft/60 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex items-center justify-center h-11 sm:h-10 px-5 rounded-full bg-secondary text-blue-deep text-[14px] leading-[20px] font-semibold hover:bg-blue-soft/60 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Hapus filter
             </Link>
@@ -100,7 +109,7 @@ export function EmptyResultState({ currentParams }: EmptyStateProps) {
       </div>
 
       <ExampleQueries excludeQuery={currentParams.q} limit={3} />
-    </div>
+    </m.div>
   );
 }
 
@@ -110,7 +119,12 @@ type ErrorStateProps = {
 
 export function ErrorResultState({ retryAfter }: ErrorStateProps) {
   return (
-    <div className="p-6 sm:p-8 rounded-[24px] bg-card border border-border flex flex-col gap-2">
+    <m.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={softSpring}
+      className="p-6 sm:p-8 rounded-[24px] bg-card border border-border flex flex-col gap-2"
+    >
       <h1 className="text-[24px] leading-[30px] font-semibold tracking-[-0.02em] text-foreground">
         Pencarian tidak bisa dimuat
       </h1>
@@ -122,6 +136,6 @@ export function ErrorResultState({ retryAfter }: ErrorStateProps) {
       <div className="pt-3">
         <RetryButton />
       </div>
-    </div>
+    </m.div>
   );
 }

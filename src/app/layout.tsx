@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { MotionProvider } from "@/components/MotionProvider";
 
 const geistSans = Geist({
   variable: "--font-sans",
@@ -27,14 +28,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       className={cn(
-        "h-full",
         "antialiased",
         geistSans.variable,
         instrumentSerif.variable,
         "font-sans"
       )}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-dvh flex flex-col">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

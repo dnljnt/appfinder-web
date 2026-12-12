@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { Loader2, Search } from "lucide-react";
+import { snappySpring, softSpring } from "@/lib/motion";
 import { HOME_EXAMPLE_QUERIES } from "./constants";
+import { useSearchNavigation } from "./SearchTransitionContext";
 
 type SearchFieldProps = {
   variant?: "home" | "results";
@@ -14,27 +16,24 @@ export function SearchField({
   variant = "home",
   defaultValue = "",
 }: SearchFieldProps) {
-  const router = useRouter();
+  const { isPending, navigate } = useSearchNavigation();
   const inputId = useId();
   const errorId = useId();
+  const shouldReduceMotion = useReducedMotion();
 
   const [query, setQuery] = useState(defaultValue);
   const [error, setError] = useState<string | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
   useEffect(() => {
-    if (variant !== "home") return;
-    if (typeof window === "undefined") return;
-
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) return;
+    if (variant !== "home" || shouldReduceMotion) return;
 
     const interval = window.setInterval(() => {
       setPlaceholderIndex((prev) => (prev + 1) % HOME_EXAMPLE_QUERIES.length);
     }, 3500);
 
     return () => window.clearInterval(interval);
-  }, [variant]);
+  }, [variant, shouldReduceMotion]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -46,13 +45,11 @@ export function SearchField({
     }
 
     setError(null);
-    router.push(`/cari?q=${encodeURIComponent(trimmed)}`);
+    navigate(`/cari?q=${encodeURIComponent(trimmed)}`);
   }
 
   const isHome = variant === "home";
-  const placeholder = isHome
-    ? `${HOME_EXAMPLE_QUERIES[placeholderIndex]}…`
-    : "Cari aplikasi berdasarkan kebutuhanmu…";
+  const currentPlaceholder = `${HOME_EXAMPLE_QUERIES[shouldReduceMotion ? 0 : placeholderIndex]}…`;
 
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full">
@@ -63,7 +60,9 @@ export function SearchField({
       <div
         className={[
           "flex items-center w-full rounded-full transition-colors duration-150",
-          isHome ? "h-16 pl-5 pr-2.5 gap-3 bg-card" : "h-12 pl-4 pr-1.5 gap-2.5 border",
+          isHome
+            ? "h-14 sm:h-[60px] lg:h-16 pl-4 sm:pl-5 pr-1.5 sm:pr-2 gap-2.5 sm:gap-3 bg-card"
+            : "h-12 pl-4 pr-0.5 sm:pr-1.5 gap-2.5 border",
           isHome
             ? error
               ? "ring-4 ring-[#FFD1D6]/70"
@@ -79,35 +78,73 @@ export function SearchField({
           aria-hidden="true"
         />
 
-        <input
-          id={inputId}
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            if (error) setError(null);
-          }}
-          maxLength={200}
-          placeholder={placeholder}
-          aria-invalid={error ? "true" : undefined}
-          aria-describedby={error ? errorId : undefined}
-          className={[
-            "flex-1 min-w-0 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none",
-            isHome
-              ? "text-[18px] leading-[24px]"
-              : "text-[16px] leading-[24px]",
-          ].join(" ")}
-        />
+        <div className="relative flex-1 min-w-0 flex items-center">
+          <input
+            id={inputId}
+            type="search"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (error) setError(null);
+            }}
+            maxLength={200}
+            placeholder={
+              isHome && !shouldReduceMotion
+                ? undefined
+                : isHome
+                  ? `${HOME_EXAMPLE_QUERIES[0]}…`
+                  : "Cari aplikasi berdasarkan kebutuhanmu…"
+            }
+            aria-invalid={error ? "true" : undefined}
+            aria-describedby={error ? errorId : undefined}
+            className={[
+              "w-full min-w-0 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none",
+              isHome
+                ? "text-[16px] sm:text-[18px] leading-[24px]"
+                : "text-[16px] leading-[24px]",
+            ].join(" ")}
+          />
 
-        <button
+          {isHome && !shouldReduceMotion && !query && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 flex items-center overflow-hidden"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <m.span
+                  key={placeholderIndex}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={softSpring}
+                  className="truncate text-[16px] sm:text-[18px] leading-[24px] text-muted-foreground"
+                >
+                  {currentPlaceholder}
+                </m.span>
+              </AnimatePresence>
+            </div>
+          )}
+        </div>
+
+        <m.button
           type="submit"
+          whileTap={{ scale: 0.96 }}
+          transition={snappySpring}
+          disabled={isPending}
           className={[
-            "inline-flex items-center justify-center shrink-0 rounded-full blue-grad text-primary-foreground font-semibold text-[14px] leading-[20px] transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer",
-            isHome ? "h-11 px-6" : "h-9 px-5",
+            "inline-flex items-center justify-center gap-1.5 shrink-0 rounded-full blue-grad text-primary-foreground font-semibold text-[14px] leading-[20px] transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer disabled:opacity-80",
+            isHome ? "h-11 px-5 sm:px-6" : "h-11 sm:h-9 px-5",
           ].join(" ")}
         >
-          Cari
-        </button>
+          {isPending && (
+            <Loader2
+              className="size-4 motion-safe:animate-spin shrink-0"
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          )}
+          <span>Cari</span>
+        </m.button>
       </div>
 
       {error && (

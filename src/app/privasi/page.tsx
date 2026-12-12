@@ -3,7 +3,7 @@ import { Footer } from "@/components/Footer";
 
 export default function PrivasiPage() {
   return (
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <header className="w-full max-w-[720px] mx-auto px-4 sm:px-6 pt-8 pb-4">
         <Link
           href="/"

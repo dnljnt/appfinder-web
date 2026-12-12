@@ -1,5 +1,9 @@
+"use client";
+
+import { m } from "motion/react";
 import { ExternalLink, Star } from "lucide-react";
 import { formatPrice, formatRating } from "@/lib/format";
+import { snappySpring, softSpring } from "@/lib/motion";
 import type { AppResult } from "@/lib/schemas";
 import { AppIcon } from "./AppIcon";
 import { Snippet } from "./Snippet";
@@ -15,7 +19,11 @@ export function AppCard({ app }: AppCardProps) {
   const categoryText = app.kategori.trim();
 
   return (
-    <article className="h-full p-4 rounded-[24px] bg-card border border-border flex flex-col gap-3 transition-[border-color,box-shadow] duration-150 hover:border-blue-soft hover:shadow-[0_8px_24px_rgba(43,99,240,0.12)]">
+    <m.article
+      whileHover={{ y: -2, transition: softSpring }}
+      whileTap={{ scale: 0.98, transition: snappySpring }}
+      className="h-full p-4 rounded-[24px] bg-card border border-border flex flex-col gap-3 transition-[border-color,box-shadow] duration-150 hover:border-blue-soft hover:shadow-[0_8px_24px_rgba(43,99,240,0.12)]"
+    >
       <div className="flex items-start gap-3.5 min-w-0">
         <AppIcon src={app.icon_url} name={app.nama} />
 
@@ -78,11 +86,13 @@ export function AppCard({ app }: AppCardProps) {
           {priceText}
         </span>
 
-        <a
+        <m.a
           href={app.store_url}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Buka ${app.nama} di toko`}
+          whileTap={{ scale: 0.96 }}
+          transition={snappySpring}
           className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-4 rounded-full blue-grad text-white text-[14px] leading-[20px] font-semibold transition-[filter] duration-150 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring shrink-0"
         >
           <span>Buka di toko</span>
@@ -91,8 +101,8 @@ export function AppCard({ app }: AppCardProps) {
             strokeWidth={1.75}
             aria-hidden="true"
           />
-        </a>
+        </m.a>
       </div>
-    </article>
+    </m.article>
   );
 }

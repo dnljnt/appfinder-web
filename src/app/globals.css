@@ -127,8 +127,10 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply text-foreground;
-    background:
+    @apply text-foreground overflow-x-clip min-h-dvh;
+    background-color: #F3F7FF;
+    background-repeat: no-repeat;
+    background-image:
       radial-gradient(700px 320px at 85% -40px, rgba(43, 99, 240, 0.18), transparent),
       linear-gradient(180deg, #E8F0FF 0%, #F3F7FF 360px, #F6F8FF 100%);
   }
@@ -151,4 +153,12 @@
 
 .blue-grad {
   background: linear-gradient(180deg, #2F69F2, #2255D8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

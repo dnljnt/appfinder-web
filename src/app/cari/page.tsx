@@ -1,7 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Search } from "lucide-react";
 import { getCategories, searchApps, SearchApiError } from "@/lib/api/search";
 import {
   searchParamsSchema,
@@ -10,13 +8,12 @@ import {
   type SearchResponse,
 } from "@/lib/schemas";
 import { buildSearchUrl } from "@/lib/search-url";
-import { SearchField } from "@/components/search/SearchField";
-import {
-  DesktopFilters,
-  MobileFilterPills,
-} from "@/components/search/Filters";
+import { SearchTransitionProvider } from "@/components/search/SearchTransitionContext";
+import { CariHeader } from "@/components/search/CariHeader";
+import { DesktopFilters } from "@/components/search/Filters";
 import { ActiveFilters } from "@/components/search/ActiveFilters";
-import { AppCard } from "@/components/search/AppCard";
+import { ResultsBanner } from "@/components/search/ResultsBanner";
+import { ResultsGrid } from "@/components/search/ResultsGrid";
 import { Pagination } from "@/components/search/Pagination";
 import {
   CariLoadingSkeleton,
@@ -76,42 +73,8 @@ async function CariContent({ searchParams }: CariPageProps) {
   }
 
   return (
-    <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-card/80 backdrop-blur-md">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5 shrink-0 self-start sm:self-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-[10px]"
-            >
-              <span
-                aria-hidden="true"
-                className="size-9 rounded-[10px] blue-grad text-white flex items-center justify-center shrink-0"
-              >
-                <Search className="size-5" strokeWidth={1.75} />
-              </span>
-              <span className="text-[18px] leading-[24px] font-semibold tracking-[-0.02em] text-foreground">
-                AppFinder
-              </span>
-            </Link>
-
-            <div className="flex-1 w-full max-w-[640px]">
-              <SearchField
-                key={validatedParams.q}
-                variant="results"
-                defaultValue={validatedParams.q}
-              />
-            </div>
-          </div>
-
-          {validatedParams.q && (
-            <MobileFilterPills
-              categories={categories}
-              currentParams={validatedParams}
-            />
-          )}
-        </div>
-      </header>
+    <SearchTransitionProvider>
+      <CariHeader categories={categories} currentParams={validatedParams} />
 
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {!validatedParams.q ? (
@@ -127,20 +90,13 @@ async function CariContent({ searchParams }: CariPageProps) {
         ) : (
           <>
             {!apiError && searchResult && searchResult.total > 0 && (
-              <section
-                aria-live="polite"
-                className="results-banner rounded-[28px] p-5 sm:p-6 text-white mb-6"
-              >
-                <h1 className="text-[26px] leading-[30px] sm:text-[36px] sm:leading-[40px] font-semibold tracking-[-0.02em] tabular-nums">
-                  {searchResult.total} aplikasi
-                </h1>
-                <p className="font-serif italic text-[20px] leading-[26px] sm:text-[28px] sm:leading-[34px] text-white/95 mt-0.5">
-                  untuk “{validatedParams.q}”
-                </p>
-              </section>
+              <ResultsBanner
+                total={searchResult.total}
+                query={validatedParams.q}
+              />
             )}
 
-            <div className="flex flex-col md:flex-row items-start gap-6 lg:gap-8">
+            <div className="flex flex-col lg:flex-row items-start gap-6 lg:gap-8">
               <DesktopFilters
                 categories={categories}
                 currentParams={validatedParams}
@@ -157,11 +113,7 @@ async function CariContent({ searchParams }: CariPageProps) {
                       <EmptyResultState currentParams={validatedParams} />
                     ) : (
                       <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {searchResult.hasil.map((app) => (
-                            <AppCard key={app.doc_id} app={app} />
-                          ))}
-                        </div>
+                        <ResultsGrid apps={searchResult.hasil} />
 
                         <Pagination
                           total={searchResult.total}
@@ -178,7 +130,7 @@ async function CariContent({ searchParams }: CariPageProps) {
           </>
         )}
       </main>
-    </>
+    </SearchTransitionProvider>
   );
 }
 

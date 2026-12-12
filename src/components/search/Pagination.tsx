@@ -52,7 +52,7 @@ export function Pagination({
       </p>
 
       {totalPages > 1 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-1.5">
           {currentPage > 1 ? (
             <Link
               href={buildSearchUrl({ ...currentParams, hal: currentPage - 1 })}
@@ -71,32 +71,38 @@ export function Pagination({
             </span>
           )}
 
-          {pages.map((p, idx) =>
-            p === "..." ? (
-              <span
-                key={`ellipsis-${idx}`}
-                className="px-2 text-[14px] text-muted-foreground select-none"
-              >
-                …
-              </span>
-            ) : p === currentPage ? (
-              <span
-                key={p}
-                aria-current="page"
-                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-full blue-grad text-white text-[14px] leading-[20px] font-semibold tabular-nums"
-              >
-                {p}
-              </span>
-            ) : (
-              <Link
-                key={p}
-                href={buildSearchUrl({ ...currentParams, hal: p })}
-                className="inline-flex items-center justify-center min-w-11 min-h-11 sm:min-w-9 sm:min-h-9 px-2.5 rounded-full bg-card border border-border text-[14px] leading-[20px] font-medium text-foreground hover:border-blue-soft transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                {p}
-              </Link>
-            )
-          )}
+          <span className="sm:hidden text-[14px] leading-[20px] font-medium text-foreground tabular-nums px-2">
+            Halaman {currentPage} dari {totalPages}
+          </span>
+
+          <div className="hidden sm:flex items-center gap-1.5">
+            {pages.map((p, idx) =>
+              p === "..." ? (
+                <span
+                  key={`ellipsis-${idx}`}
+                  className="px-2 text-[14px] text-muted-foreground select-none"
+                >
+                  …
+                </span>
+              ) : p === currentPage ? (
+                <span
+                  key={p}
+                  aria-current="page"
+                  className="inline-flex items-center justify-center min-w-9 min-h-9 px-2.5 rounded-full blue-grad text-white text-[14px] leading-[20px] font-semibold tabular-nums"
+                >
+                  {p}
+                </span>
+              ) : (
+                <Link
+                  key={p}
+                  href={buildSearchUrl({ ...currentParams, hal: p })}
+                  className="inline-flex items-center justify-center min-w-9 min-h-9 px-2.5 rounded-full bg-card border border-border text-[14px] leading-[20px] font-medium text-foreground hover:border-blue-soft transition-colors duration-150 tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                >
+                  {p}
+                </Link>
+              )
+            )}
+          </div>
 
           {currentPage < totalPages ? (
             <Link

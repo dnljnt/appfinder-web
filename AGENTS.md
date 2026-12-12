@@ -19,6 +19,8 @@ for hiking") and get matching apps from the Play Store and App Store.
 - Next.js App Router, React, TypeScript
 - Tailwind CSS, shadcn/ui, Lucide React
 - Zod for validating URL params and backend responses
+- Motion (`motion/react`) for animation inside pages, and React `<ViewTransition>`
+  for route transitions
 
 ## Commands
 
@@ -158,6 +160,24 @@ snippet, and a `Buka di toko` link.
 - Announce result changes to screen readers with `aria-live="polite"`.
 - Layout works from 360px width.
 
+## Animation
+
+- The full list of effects, spring presets and timings is in the Motion section
+  of `DESIGN.md`. Do not invent new effects.
+- Keep spring presets in `src/lib/motion.ts` and reuse them.
+- Animate only `transform` and `opacity`. Never animate width, height, top or
+  left. Use the `layout` prop for reflow.
+- Keep animation code in small client components. Server components stay
+  server components.
+- Respect reduced motion: `MotionConfig reducedMotion="user"` plus the CSS rule
+  for view transitions in `DESIGN.md`.
+- Route transitions use React `<ViewTransition>`. It needs React 19.3 or newer
+  (Next.js 16.4 or newer). On an older version, set
+  `experimental: { viewTransition: true }` in `next.config`. Check the guide at
+  https://nextjs.org/docs/app/guides/view-transitions before writing it.
+- Check Motion behavior against the official Motion docs (motion.dev) instead
+  of guessing the API.
+
 ## Performance and browser support
 
 - Target LCP of 2.5 seconds or less on the results page over 4G.
@@ -183,6 +203,10 @@ All UI text is Indonesian, in sentence case. Exact strings are listed in
 - Do not modify unrelated files.
 - Do not install dependencies without a clear reason.
 - Do not rewrite working code unnecessarily.
+- Render overlays (drawers, sheets, popovers) through a portal to `document.body`,
+  never inside the sticky header, which uses `backdrop-filter`.
+- Do not set `h-full` on `<html>`. The page background lives on `body` with
+  `background-repeat: no-repeat` and a solid color fallback.
 - Run lint and build after significant changes.
 - Report changed files and any remaining issues briefly.
 
@@ -214,21 +238,3 @@ anything around it.
 | Price format and currency | Show `Gratis` when `gratis` is true. Play Store prices are Rupiah. App Store prices mix two scales: values under 1000 look like US dollars (0.99, 2.99) and values from 1000 up look like Rupiah (19000, 999000). Default is a heuristic: Rupiah for Play Store or `harga` of 1000 and above, dollars otherwise. Keep it in one function in `format.ts` and ask the data owner for a currency field |
 | App Store data is from 2017 | Leave room in the layout for a data date notice. Do not invent the wording |
 | Same name in both stores | Two cards (see Result card) |
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

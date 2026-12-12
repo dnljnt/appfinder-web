@@ -39,12 +39,42 @@ function stripHighlightTags(text: string): string {
   return text.replace(/<\/?b>/g, "");
 }
 
+const STOPWORDS = new Set([
+  "jadi",
+  "yang",
+  "dan",
+  "di",
+  "ke",
+  "for",
+  "the",
+  "a",
+  "to",
+  "and",
+]);
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightWholeWords(text: string, words: string[]): string {
+  const clean = stripHighlightTags(text);
+  if (words.length === 0) return clean;
+  const pattern = words.map(escapeRegExp).join("|");
+  const regex = new RegExp(`\\b(${pattern})\\b`, "gi");
+  return clean.replace(regex, "<b>$1</b>");
+}
+
 function searchMockApps(params: SearchParams): SearchResponse {
   const apps = getMockApps();
   const queryLower = params.q.trim().toLowerCase();
-  const words = queryLower
-    .split(/\s+/)
-    .filter((w) => w.length >= 3);
+  const rawWords = queryLower.match(/[a-z0-9]+/g) ?? [];
+  const meaningfulWords = Array.from(
+    new Set(rawWords.filter((w) => w.length >= 3 && !STOPWORDS.has(w)))
+  );
+  const searchWords =
+    meaningfulWords.length > 0
+      ? meaningfulWords
+      : Array.from(new Set(rawWords.filter((w) => !STOPWORDS.has(w))));
 
   const scored: { app: AppResult; matchCount: number }[] = [];
 
@@ -67,24 +97,29 @@ function searchMockApps(params: SearchParams): SearchResponse {
       continue;
     }
 
-    const haystack = `${app.nama} ${stripHighlightTags(app.cuplikan)}`.toLowerCase();
+    const cleanSnippet = stripHighlightTags(app.cuplikan);
+    const haystack = `${app.nama} ${cleanSnippet}`;
 
-    if (words.length > 0) {
-      let matchCount = 0;
-      for (const word of words) {
-        if (haystack.includes(word)) {
-          matchCount += 1;
-        }
+    let matchCount = 0;
+    for (const word of searchWords) {
+      const regex = new RegExp(`\\b${escapeRegExp(word)}\\b`, "i");
+      if (regex.test(haystack)) {
+        matchCount += 1;
       }
-      if (matchCount > 0) {
-        scored.push({ app, matchCount });
-      }
-    } else if (haystack.includes(queryLower)) {
-      scored.push({ app, matchCount: 1 });
+    }
+
+    if (matchCount > 0) {
+      scored.push({
+        app: {
+          ...app,
+          cuplikan: highlightWholeWords(cleanSnippet, searchWords),
+        },
+        matchCount,
+      });
     }
   }
 
-  if (words.length > 0) {
+  if (searchWords.length > 0) {
     scored.sort((a, b) => b.matchCount - a.matchCount);
   }
 
